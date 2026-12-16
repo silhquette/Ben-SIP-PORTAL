@@ -1,12 +1,6 @@
 import * as React from "react"
 import {
   GalleryVerticalEnd,
-  KeyRound,
-  LayoutDashboard,
-  Settings,
-  ShieldCheck,
-  UserRound,
-  UsersRound,
 } from "lucide-react"
 
 import {
@@ -27,31 +21,29 @@ import { getCurrentUser } from "@/lib/data/auth"
 const data = {
   navMain: [
     {
-      icon: LayoutDashboard,
+      icon: "LayoutDashboard",
       title: "Dashboard",
       url: "/dashboard",
     },
     {
-      icon: UsersRound,
+      icon: "UsersRound",
       title: "Pasien",
       url: "/patient",
     },
     {
-      icon: ShieldCheck,
+      icon: "ShieldCheck",
       title: "Administrator",
       url: "#",
       items: [
         {
-          icon: UserRound,
+          icon: "UserRound",
           title: "User",
           url: "#",
-          isActive: false,
         },
         {
-          icon: KeyRound,
+          icon: "KeyRound",
           title: "User Access",
           url: "#",
-          isActive: false,
         },
       ],
     },
@@ -60,7 +52,7 @@ const data = {
     {
       title: "Settings",
       url: "#",
-      icon: Settings,
+      icon: "Settings",
     }
   ],
 }
