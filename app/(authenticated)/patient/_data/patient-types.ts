@@ -1,0 +1,23 @@
+export interface PatientUser {
+    szUserId: string;
+    szName: string;
+    szNIK: string;
+    szPhone: string;
+}
+
+export interface PatientProfile {
+    szPatientId: string;
+    szUserId: string;
+    iAge: number;
+    szSex: string;
+    szJob: string;
+    szAddress1: string;
+    szAddress2: string;
+    szAddress3: string;
+    user: PatientUser;
+    diagnose: PatientDiagnose;
+}
+
+export interface PatientDiagnose {
+    szDiagnose: string;
+}
