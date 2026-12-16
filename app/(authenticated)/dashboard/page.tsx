@@ -13,8 +13,11 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
+import { verifySession } from "@/lib/data/auth"
 
-export default function Page() {
+export default async function Page() {
+  await verifySession()
+
   return (
     <SidebarProvider
       style={

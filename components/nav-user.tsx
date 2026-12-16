@@ -1,6 +1,8 @@
 "use client"
 
 import { EllipsisVertical, LogOut } from "lucide-react"
+import { logoutAction } from "@/app/actions/auth"
+import type { ApiUser } from "@/lib/repository/auth"
 
 import {
   SidebarMenu,
@@ -17,16 +19,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
-type User = {
-  name: string
-  email: string
-  avatar: string
-}
-
-export function NavUser({ user }: { user: User }) {
+export function NavUser({ user }: { user: ApiUser }) {
   const { isMobile } = useSidebar()
+  const initials = user.szName
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase()
 
   return (
     <SidebarMenu>
@@ -41,13 +43,12 @@ export function NavUser({ user }: { user: User }) {
             }
           >
             <Avatar className="h-8 w-8 rounded-lg grayscale">
-              <AvatarImage src={user.avatar} alt={user.name} />
-              <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+              <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium">{user.name}</span>
+              <span className="truncate font-medium">{user.szName}</span>
               <span className="truncate text-xs text-muted-foreground">
-                {user.email}
+                @{user.szUsername}
               </span>
             </div>
             <EllipsisVertical />
@@ -62,23 +63,24 @@ export function NavUser({ user }: { user: User }) {
               <DropdownMenuLabel className="p-0 font-normal">
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <Avatar className="h-8 w-8 rounded-lg">
-                    <AvatarImage src={user.avatar} alt={user.name} />
-                    <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                    <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{user.name}</span>
+                    <span className="truncate font-medium">{user.szName}</span>
                     <span className="truncate text-xs text-muted-foreground">
-                      {user.email}
+                      @{user.szUsername}
                     </span>
                   </div>
                 </div>
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <LogOut />
-              Log out
-            </DropdownMenuItem>
+            <form action={logoutAction}>
+              <DropdownMenuItem render={<button type="submit" className="w-full" />}>
+                <LogOut />
+                Log out
+              </DropdownMenuItem>
+            </form>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
