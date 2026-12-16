@@ -1,21 +1,14 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, LockKeyhole } from "lucide-react"
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 
 import type { PatientProfile } from "../_data/patient-types"
+import PatientPermissionSheet from "./patient-permission-sheet"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
 import {
   Select,
   SelectContent,
@@ -65,7 +58,6 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
   const [pageIndex, setPageIndex] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
-  const [permissionPatient, setPermissionPatient] = useState<PatientProfile | null>(null)
 
   const filteredData = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -159,7 +151,7 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
       </div>
 
       <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full min-w-[1100px] caption-bottom text-sm">
+        <table className="w-full min-w-275 caption-bottom text-sm">
           <thead className="bg-muted">
             <tr className="border-b">
               <th className="w-12 px-4 py-3">
@@ -209,10 +201,7 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
                 <td className="px-4 py-3">{patient.user.szPhone}</td>
                 <td className="px-4 py-3">
                   <div className="inline-flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setPermissionPatient(patient)}>
-                      <LockKeyhole />
-                      Permission
-                    </Button>
+                    <PatientPermissionSheet patient={patient} />
                     <Link
                       href={`/patient/${patient.szPatientId}`}
                       className={buttonVariants({ variant: "default", size: "sm" })}
@@ -246,17 +235,6 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
         </div>
       </div>
 
-      <Sheet open={permissionPatient !== null} onOpenChange={(open) => !open && setPermissionPatient(null)}>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>Permission</SheetTitle>
-          </SheetHeader>
-          <div className="min-h-40 flex-1 p-4" />
-          <SheetFooter>
-            <SheetClose render={<Button variant="outline" />}>Close</SheetClose>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
     </div>
   )
 }
