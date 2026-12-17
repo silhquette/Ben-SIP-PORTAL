@@ -24,17 +24,9 @@ type SortKey =
   | "nik"
   | "iAge"
   | "szSex"
-  | "szJob"
   | "diagnose"
-  | "phone"
 
 const pageSizeOptions = [10, 20, 30, 50]
-
-function getAddress(patient: PatientProfile) {
-  return [patient.szAddress1, patient.szAddress2, patient.szAddress3]
-    .filter(Boolean)
-    .join(", ")
-}
 
 function getSortValue(patient: PatientProfile, key: SortKey) {
   switch (key) {
@@ -42,8 +34,6 @@ function getSortValue(patient: PatientProfile, key: SortKey) {
       return patient.user.szName
     case "nik":
       return patient.user.szNIK
-    case "phone":
-      return patient.user.szPhone
     case "diagnose":
       return patient.diagnose.szDiagnose
     default:
@@ -70,7 +60,6 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
         patient.user.szNIK,
         patient.user.szPhone,
         patient.diagnose.szDiagnose,
-        getAddress(patient),
       ].some((value) => value.toLowerCase().includes(query))
     })
 
@@ -167,10 +156,8 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
               <th className="px-4 py-3 text-left">{sortableHeader("NIK", "nik")}</th>
               <th className="px-4 py-3 text-center">{sortableHeader("Age", "iAge", "text-center")}</th>
               <th className="px-4 py-3 text-left">{sortableHeader("Sex", "szSex")}</th>
-              <th className="px-4 py-3 text-left">{sortableHeader("Job", "szJob")}</th>
               <th className="px-4 py-3 text-left">{sortableHeader("Diagnosis", "diagnose")}</th>
-              <th className="px-4 py-3 text-left font-medium">Address</th>
-              <th className="px-4 py-3 text-left">{sortableHeader("Phone", "phone")}</th>
+              <th className="px-4 py-3 text-left font-medium">Phone</th>
               <th className="px-4 py-3 text-center">Action</th>
             </tr>
           </thead>
@@ -191,15 +178,9 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
                 <td className="px-4 py-3">{patient.user.szNIK}</td>
                 <td className="px-4 py-3 text-center">{patient.iAge}</td>
                 <td className="px-4 py-3">{patient.szSex}</td>
-                <td className="px-4 py-3">{patient.szJob}</td>
                 <td className="px-4 py-3">{patient.diagnose.szDiagnose}</td>
-                <td className="px-4 py-3">
-                  <div className="max-w-60 line-clamp-2 overflow-hidden whitespace-normal">
-                    {getAddress(patient) || "-"}
-                  </div>
-                </td>
                 <td className="px-4 py-3">{patient.user.szPhone}</td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-3 text-center">
                   <div className="inline-flex gap-2">
                     <PatientPermissionSheet patient={patient} />
                     <Link

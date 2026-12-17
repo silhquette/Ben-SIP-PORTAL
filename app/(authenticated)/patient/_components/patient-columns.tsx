@@ -31,28 +31,9 @@ export const columns: ColumnDef<TableFeatures, PatientProfile>[] = [
     cell: ({ row }) => <div className="px-4 py-1">{row.original.szSex}</div>,
   },
   {
-    accessorKey: "szJob",
-    header: () => <div className="px-4 py-1">Job</div>,
-    cell: ({ row }) => <div className="px-4 py-1">{row.original.szJob}</div>,
-  },
-  {
     id: "diagnose",
     header: () => <div className="px-4 py-1">Diagnosis</div>,
     cell: ({ row }) => <div className="px-4 py-1">{row.original.diagnose.szDiagnose}</div>,
-  },
-  {
-    id: "address",
-    header: () => <div className="px-4 py-1">Address</div>,
-    cell: ({ row }) => {
-      const { szAddress1, szAddress2, szAddress3 } = row.original
-      const address = [szAddress1, szAddress2, szAddress3].filter(Boolean).join(", ")
-
-      return (
-        <div className="px-4 py-1 min-w-56 max-w-60 line-clamp-2 overflow-hidden whitespace-normal">
-          {address || "-"}
-        </div>
-      )
-    },
   },
   {
     id: "phone",

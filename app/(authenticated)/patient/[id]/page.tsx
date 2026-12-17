@@ -13,9 +13,10 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { User2 } from "lucide-react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import MedicineTabContent from "./medicine/medicine-tab-content"
 
-export default function Page() {
+export default function Page({ params } : { params: { id:string } }) {
   return (
     <SidebarProvider
       style={
@@ -35,12 +36,11 @@ export default function Page() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="#">Pasien</BreadcrumbLink>
+                <BreadcrumbLink href="/patient">Pasien</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
-                <User2 size={14} />
-                <BreadcrumbPage>Soleh_Solihun</BreadcrumbPage>
+                <BreadcrumbPage>{params.id}</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -51,7 +51,17 @@ export default function Page() {
             <div className="aspect-video rounded-xl bg-muted/50" />
             <div className="aspect-video rounded-xl bg-muted/50" />
           </div>
-          <div className="min-h-screen flex-1 rounded-xl bg-muted/50 md:min-h-min" />
+          <Tabs defaultValue="overview">
+            <TabsList variant="line">
+              <TabsTrigger value="screening-simple">Screening Singkat</TabsTrigger>
+              <TabsTrigger value="screening-angkaku">Pantau Angkaku</TabsTrigger>
+              <TabsTrigger value="medicine">Obatku</TabsTrigger>
+              <TabsTrigger value="control">Kontrolku</TabsTrigger>
+            </TabsList>
+            <TabsContent value='medicine'>
+              <MedicineTabContent />
+            </TabsContent>
+          </Tabs>
         </div>
       </SidebarInset>
     </SidebarProvider>
