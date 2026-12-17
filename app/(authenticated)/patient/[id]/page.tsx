@@ -15,8 +15,11 @@ import {
 } from "@/components/ui/sidebar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import MedicineTabContent from "./medicine/medicine-tab-content"
+import ControlTabContent from "./control/control-tab-content"
 
-export default function Page({ params } : { params: { id:string } }) {
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+
   return (
     <SidebarProvider
       style={
@@ -40,7 +43,7 @@ export default function Page({ params } : { params: { id:string } }) {
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
-                <BreadcrumbPage>{params.id}</BreadcrumbPage>
+                <BreadcrumbPage>{id}</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -60,6 +63,9 @@ export default function Page({ params } : { params: { id:string } }) {
             </TabsList>
             <TabsContent value='medicine'>
               <MedicineTabContent />
+            </TabsContent>
+            <TabsContent value='control'>
+              <ControlTabContent />
             </TabsContent>
           </Tabs>
         </div>
