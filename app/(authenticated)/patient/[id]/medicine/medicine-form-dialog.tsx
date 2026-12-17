@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import type { Medicine } from "./medicine-types"
 import { medicineCategories, medicineDoses, medicineRules } from "./medicine-types"
 import { Button } from "@/components/ui/button"
@@ -12,15 +12,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 type MedicineValues = Omit<Medicine, "szMedId">
 const emptyValues: MedicineValues = { szMedName: "", szMedCategory: "Hipertensi", szDose: "1x1 (1 kali sehari)", szSpecialDose: "", szRules: "sebelum makan", dtmConsume: "08:00" }
 
-export function MedicineFormDialog({ open, medicine, onOpenChange, onSubmit }: { open: boolean; medicine: Medicine | null; onOpenChange: (open: boolean) => void; onSubmit: (values: MedicineValues) => void }) {
-  const [values, setValues] = useState<MedicineValues>(emptyValues)
+function getInitialValues(medicine: Medicine | null): MedicineValues {
+  if (!medicine) return emptyValues
 
-  useEffect(() => {
-    if (medicine) {
-      const { szMedId: _, ...rest } = medicine
-      setValues(rest)
-    } else setValues(emptyValues)
-  }, [medicine, open])
+  return {
+    szMedName: medicine.szMedName,
+    szMedCategory: medicine.szMedCategory,
+    szDose: medicine.szDose,
+    szSpecialDose: medicine.szSpecialDose,
+    szRules: medicine.szRules,
+    dtmConsume: medicine.dtmConsume,
+  }
+}
+
+export function MedicineFormDialog({ open, medicine, onOpenChange, onSubmit }: { open: boolean; medicine: Medicine | null; onOpenChange: (open: boolean) => void; onSubmit: (values: MedicineValues) => void }) {
+  const [values, setValues] = useState<MedicineValues>(() => getInitialValues(medicine))
 
   const update = <K extends keyof MedicineValues>(key: K, value: MedicineValues[K]) => setValues((current) => ({ ...current, [key]: value }))
 
