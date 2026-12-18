@@ -15,7 +15,7 @@ export interface PatientProfile {
     szAddress2: string;
     szAddress3: string;
     user: PatientUser;
-    diagnose: PatientDiagnose;
+    diagnose?: PatientDiagnose;
 }
 
 export interface PatientDiagnose {

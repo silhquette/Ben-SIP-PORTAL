@@ -15,9 +15,11 @@ import {
 } from "@/components/ui/sidebar"
 import { User2 } from "lucide-react"
 import ScreeningTabContent from "./screening-tab-content"
+import { getPatient } from "@/lib/data/patients"
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  const patient = await getPatient(id)
 
   return (
     <SidebarProvider
@@ -43,7 +45,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
                 <User2 size={14} />
-                <BreadcrumbLink>{id}</BreadcrumbLink>
+                <BreadcrumbLink>{patient.user.szName}</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>

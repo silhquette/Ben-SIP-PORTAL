@@ -35,7 +35,7 @@ function getSortValue(patient: PatientProfile, key: SortKey) {
     case "nik":
       return patient.user.szNIK
     case "diagnose":
-      return patient.diagnose.szDiagnose
+       return patient.diagnose?.szDiagnose ?? ""
     default:
       return patient[key]
   }
@@ -59,7 +59,7 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
         patient.user.szName,
         patient.user.szNIK,
         patient.user.szPhone,
-        patient.diagnose.szDiagnose,
+         patient.diagnose?.szDiagnose ?? "",
       ].some((value) => String(value).toLowerCase().includes(query))
     })
 
@@ -178,7 +178,7 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
                 <td className="px-4 py-3">{patient.user.szNIK}</td>
                 <td className="px-4 py-3 text-center">{patient.iAge}</td>
                 <td className="px-4 py-3">{patient.szSex}</td>
-                <td className="px-4 py-3">{patient.diagnose.szDiagnose}</td>
+                 <td className="px-4 py-3">{patient.diagnose?.szDiagnose ?? "-"}</td>
                 <td className="px-4 py-3">{patient.user.szPhone}</td>
                 <td className="px-4 py-3 text-center">
                   <div className="inline-flex gap-2">

@@ -1,6 +1,5 @@
 import { DataTable } from "./patient-data-table";
-
-import data from "./../_data/patient-data.json"
+import { getPatients } from "@/lib/data/patients"
 
 function Header({ className }: { className?: string }) {
   return (
@@ -11,7 +10,9 @@ function Header({ className }: { className?: string }) {
   );
 }
 
-export default function PatientPage() {
+export default async function PatientPage() {
+    const data = await getPatients()
+
     return (
         <>
             <Header />

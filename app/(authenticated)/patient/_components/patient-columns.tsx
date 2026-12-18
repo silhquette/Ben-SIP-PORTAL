@@ -33,7 +33,7 @@ export const columns: ColumnDef<TableFeatures, PatientProfile>[] = [
   {
     id: "diagnose",
     header: () => <div className="px-4 py-1">Diagnosis</div>,
-    cell: ({ row }) => <div className="px-4 py-1">{row.original.diagnose.szDiagnose}</div>,
+    cell: ({ row }) => <div className="px-4 py-1">{row.original.diagnose?.szDiagnose ?? "-"}</div>,
   },
   {
     id: "phone",
