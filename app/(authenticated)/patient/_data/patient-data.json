@@ -1,6 +1,6 @@
 [
   {
-    "szPatientId": "PAT-0001",
+    "szPatientProfileId": "01JH0000000000000000000001",
     "szUserId": "USR-0001",
     "iAge": 34,
     "szSex": "Laki-laki",
@@ -17,7 +17,7 @@
     }
   },
   {
-    "szPatientId": "PAT-0002",
+    "szPatientProfileId": "01JH0000000000000000000002",
     "szUserId": "USR-0002",
     "iAge": 29,
     "szSex": "Perempuan",
@@ -34,7 +34,7 @@
     }
   },
   {
-    "szPatientId": "PAT-0003",
+    "szPatientProfileId": "01JH0000000000000000000003",
     "szUserId": "USR-0003",
     "iAge": 46,
     "szSex": "Laki-laki",

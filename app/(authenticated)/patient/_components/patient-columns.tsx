@@ -6,9 +6,9 @@ import { type PatientProfile } from "@/app/(authenticated)/patient/_data/patient
 
 export const columns: ColumnDef<TableFeatures, PatientProfile>[] = [
   {
-    accessorKey: "szPatientId",
+    accessorKey: "szPatientProfileId",
     header: () => <div className="px-4 py-1">Patient ID</div>,
-    cell: ({ row }) => <div className="px-4 py-1">{row.original.szPatientId}</div>,
+    cell: ({ row }) => <div className="px-4 py-1">{row.original.szPatientProfileId}</div>,
   },
   {
     id: "name",

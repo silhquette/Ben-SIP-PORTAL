@@ -6,7 +6,7 @@ export interface PatientUser {
 }
 
 export interface PatientProfile {
-    szPatientId: string;
+    szPatientProfileId: string;
     szUserId: string;
     iAge: number;
     szSex: string;

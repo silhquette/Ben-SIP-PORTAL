@@ -14,8 +14,11 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { User2 } from "lucide-react"
+import ScreeningTabContent from "./screening-tab-content"
 
-export default function Page() {
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+
   return (
     <SidebarProvider
       style={
@@ -40,7 +43,7 @@ export default function Page() {
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
                 <User2 size={14} />
-                <BreadcrumbLink>Soleh_Solihun</BreadcrumbLink>
+                <BreadcrumbLink>{id}</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
@@ -50,12 +53,8 @@ export default function Page() {
           </Breadcrumb>
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-            <div className="aspect-video rounded-xl bg-muted/50" />
-            <div className="aspect-video rounded-xl bg-muted/50" />
-            <div className="aspect-video rounded-xl bg-muted/50" />
-          </div>
-          <div className="min-h-screen flex-1 rounded-xl bg-muted/50 md:min-h-min" />
+          <ScreeningTabContent profileId={id} type="SCREENING SINGKAT" />
+          <ScreeningTabContent profileId={id} type="PANTAU ANGKAKU" />
         </div>
       </SidebarInset>
     </SidebarProvider>

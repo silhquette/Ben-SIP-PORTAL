@@ -19,7 +19,7 @@ import {
 import Link from "next/link"
 
 type SortKey =
-  | "szPatientId"
+  | "szPatientProfileId"
   | "name"
   | "nik"
   | "iAge"
@@ -55,12 +55,12 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
       if (!query) return true
 
       return [
-        patient.szPatientId,
+        patient.szPatientProfileId,
         patient.user.szName,
         patient.user.szNIK,
         patient.user.szPhone,
         patient.diagnose.szDiagnose,
-      ].some((value) => value.toLowerCase().includes(query))
+      ].some((value) => String(value).toLowerCase().includes(query))
     })
 
     return result.sort((first, second) => {
@@ -77,7 +77,7 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
   const pageCount = Math.max(1, Math.ceil(filteredData.length / pageSize))
   const currentPage = Math.min(pageIndex, pageCount - 1)
   const pageData = filteredData.slice(currentPage * pageSize, (currentPage + 1) * pageSize)
-  const pageIds = pageData.map((patient) => patient.szPatientId)
+  const pageIds = pageData.map((patient) => patient.szPatientProfileId)
   const allPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id))
   const somePageSelected = pageIds.some((id) => selectedIds.has(id))
 
@@ -151,7 +151,7 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
                   aria-label="Select all patients on this page"
                 />
               </th>
-              <th className="px-4 py-3 text-left">{sortableHeader("Patient ID", "szPatientId")}</th>
+              <th className="px-4 py-3 text-left">{sortableHeader("Patient Profile ID", "szPatientProfileId")}</th>
               <th className="px-4 py-3 text-left">{sortableHeader("Name", "name")}</th>
               <th className="px-4 py-3 text-left">{sortableHeader("NIK", "nik")}</th>
               <th className="px-4 py-3 text-center">{sortableHeader("Age", "iAge", "text-center")}</th>
@@ -165,15 +165,15 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
             {pageData.length === 0 ? (
               <tr><td colSpan={11} className="h-24 text-center">No patients found.</td></tr>
             ) : pageData.map((patient) => (
-              <tr key={patient.szPatientId} className="border-b last:border-0">
+              <tr key={patient.szPatientProfileId} className="border-b last:border-0">
                 <td className="px-4 py-3">
                   <Checkbox
-                    checked={selectedIds.has(patient.szPatientId)}
-                    onCheckedChange={(checked) => toggleSelected(patient.szPatientId, checked === true)}
+                    checked={selectedIds.has(patient.szPatientProfileId)}
+                    onCheckedChange={(checked) => toggleSelected(patient.szPatientProfileId, checked === true)}
                     aria-label={`Select ${patient.user.szName}`}
                   />
                 </td>
-                <td className="px-4 py-3">{patient.szPatientId}</td>
+                <td className="px-4 py-3">{patient.szPatientProfileId}</td>
                 <td className="px-4 py-3">{patient.user.szName}</td>
                 <td className="px-4 py-3">{patient.user.szNIK}</td>
                 <td className="px-4 py-3 text-center">{patient.iAge}</td>
@@ -184,7 +184,7 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
                   <div className="inline-flex gap-2">
                     <PatientPermissionSheet patient={patient} />
                     <Link
-                      href={`/patient/${patient.szPatientId}`}
+                      href={`/patient/${patient.szPatientProfileId}`}
                       className={buttonVariants({ variant: "default", size: "sm" })}
                     >
                       Detail
