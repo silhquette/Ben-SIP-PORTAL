@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
-type MedicineValues = Omit<Medicine, "szMedId">
+type MedicineValues = Omit<Medicine, "szMedicineId" | "szPatientProfileId" | "created_at" | "updated_at" | "deleted_at">
 const emptyValues: MedicineValues = { szMedName: "", szMedCategory: "Hipertensi", szDose: "1x1 (1 kali sehari)", szSpecialDose: "", szRules: "sebelum makan", dtmConsume: "08:00" }
 
 function getInitialValues(medicine: Medicine | null): MedicineValues {

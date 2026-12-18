@@ -71,7 +71,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <ScreeningTabContent profileId={id} type="PANTAU ANGKAKU" />
             </TabsContent>
             <TabsContent value='medicine'>
-              <MedicineTabContent />
+              <MedicineTabContent profileId={id} />
             </TabsContent>
             <TabsContent value='control'>
               <ControlTabContent />

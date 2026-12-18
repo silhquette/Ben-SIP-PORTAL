@@ -7,11 +7,15 @@ export type MedicineDose = (typeof medicineDoses)[number]
 export type MedicineRule = (typeof medicineRules)[number]
 
 export interface Medicine {
-  szMedId: string
+  szMedicineId: string
+  szPatientProfileId: string
   szMedName: string
   szMedCategory: MedicineCategory
   szDose: MedicineDose
   szSpecialDose: string
   szRules: MedicineRule
   dtmConsume: string
+  created_at: string
+  updated_at: string
+  deleted_at: string | null
 }
