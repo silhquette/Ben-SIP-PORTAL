@@ -17,7 +17,7 @@ export const getCurrentUser = cache(async (): Promise<ApiUser> => {
   return me(session.token);
 });
 
-export async function authedFetch<T>(path: string, options: { method?: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown } = {}) {
+export async function authedFetch<T>(path: string, options: { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown } = {}) {
   const session = await verifySession();
   try {
     return await apiFetch<T>(path, { ...options, token: session.token });

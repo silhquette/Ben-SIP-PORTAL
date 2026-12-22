@@ -3,6 +3,7 @@ export interface PatientUser {
     szName: string;
     szNIK: string;
     szPhone: string;
+    permissions: string[];
 }
 
 export interface PatientProfile {
