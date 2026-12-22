@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import Link from "next/link"
+import { maskString } from "@/lib/utils"
 
 type SortKey =
   | "szPatientProfileId"
@@ -173,9 +174,9 @@ export function DataTable({ data }: { data: PatientProfile[] }) {
                     aria-label={`Select ${patient.user.szName}`}
                   />
                 </td>
-                <td className="px-4 py-3">{patient.szPatientProfileId}</td>
+                <td className="px-4 py-3">{maskString(patient.szPatientProfileId, 8, 2, 2)}</td>
                 <td className="px-4 py-3">{patient.user.szName}</td>
-                <td className="px-4 py-3">{patient.user.szNIK}</td>
+                <td className="px-4 py-3">{maskString(patient.user.szNIK, 10, 2, 4)}</td>
                 <td className="px-4 py-3 text-center">{patient.iAge}</td>
                 <td className="px-4 py-3">{patient.szSex}</td>
                  <td className="px-4 py-3">{patient.diagnose?.szDiagnose ?? "-"}</td>

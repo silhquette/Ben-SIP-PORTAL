@@ -24,6 +24,7 @@ import { getPatientMedicines } from "@/lib/data/patient-medicines"
 import { authedFetch } from "@/lib/data/auth"
 import type { ScreeningRecord } from "@/lib/data/screening-types"
 import PatientRiskOverview from "./patient-risk-overview"
+import PatientProfileOverview from "./patient-profile-overview"
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -64,6 +65,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </Breadcrumb>
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+          <PatientProfileOverview patient={patient} />
           <PatientRiskOverview patient={patient} screenings={[...simpleScreenings, ...angkakuScreenings]} />
           <Tabs defaultValue="overview">
             <TabsList variant="line">
