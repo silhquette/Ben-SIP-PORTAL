@@ -1,6 +1,7 @@
 import {
   BriefcaseBusiness,
   CalendarDays,
+  ClipboardEdit,
   ClipboardList,
   Fingerprint,
   IdCard,
@@ -13,7 +14,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import type { PatientProfile } from "../_data/patient-types"
-import { getInitials } from "@/lib/utils"
+import { getInitials, maskString } from "@/lib/utils"
 
 function displayValue(value?: string | number | null) {
   if (value === undefined || value === null || value === "") return "Belum tersedia"
@@ -60,8 +61,8 @@ export default function PatientProfileOverview({ patient }: { patient: PatientPr
       <CardHeader className="gap-0 bg-primary/6 px-5 py-5 sm:px-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
-            <Avatar size="lg" className="size-16 border-4 border-background bg-primary/15 text-primary shadow-sm">
-              <AvatarFallback className="bg-primary/10 text-lg font-semibold text-primary">
+            <Avatar size="default" className="size-12 border-2 border-background bg-primary/15 text-primary">
+              <AvatarFallback className="bg-primary/10 text-xl font-semibold text-primary">
                 {getInitials(name)}
               </AvatarFallback>
             </Avatar>
@@ -73,15 +74,15 @@ export default function PatientProfileOverview({ patient }: { patient: PatientPr
                   Profil aktif
                 </Badge>
               </div>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                <IdCard aria-hidden="true" />
-                ID profil: {displayValue(patient.szPatientProfileId)}
+              <p className="mt-1 flex items-end gap-1.5 text-sm text-muted-foreground">
+                <IdCard aria-hidden="true" size={20} />
+                {displayValue(maskString(patient.szPatientProfileId, 16, 4, 4, '*'))}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 self-start rounded-lg border border-primary/15 bg-background/70 px-3 py-2 text-sm text-muted-foreground sm:self-center">
-            <ClipboardList aria-hidden="true" />
-            Rekam medis pasien
+            <ClipboardEdit aria-hidden="true" />
+            Diagnosa Pasien
           </div>
         </div>
       </CardHeader>
