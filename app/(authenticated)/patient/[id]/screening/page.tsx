@@ -14,7 +14,8 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { User2 } from "lucide-react"
-import ScreeningTabContent from "./screening-tab-content"
+import SimpleScreeningTabContent from "./simple-screening-tab-content"
+import AngkakuTabContent from "./angkaku-tab-content"
 import { getPatient } from "@/lib/data/patients"
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -55,8 +56,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </Breadcrumb>
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          <ScreeningTabContent profileId={id} type="SCREENING SINGKAT" />
-          <ScreeningTabContent profileId={id} type="PANTAU ANGKAKU" />
+          <SimpleScreeningTabContent profileId={id} />
+          <AngkakuTabContent profileId={id} />
         </div>
       </SidebarInset>
     </SidebarProvider>

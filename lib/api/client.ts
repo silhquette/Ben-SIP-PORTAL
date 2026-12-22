@@ -30,7 +30,7 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promi
       ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
     },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(30_000),
     cache: "no-store",
   });
 

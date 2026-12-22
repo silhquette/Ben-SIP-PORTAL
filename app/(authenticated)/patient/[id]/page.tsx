@@ -21,13 +21,18 @@ import AngkakuTabContent from "./screening/angkaku-tab-content"
 import { getPatient } from "@/lib/data/patients"
 import { getPatientControls } from "@/lib/data/patient-controls"
 import { getPatientMedicines } from "@/lib/data/patient-medicines"
+import { authedFetch } from "@/lib/data/auth"
+import type { ScreeningRecord } from "@/lib/data/screening-types"
+import PatientRiskOverview from "./patient-risk-overview"
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [patient, controls, medicines] = await Promise.all([
+  const [patient, controls, medicines, simpleScreenings, angkakuScreenings] = await Promise.all([
     getPatient(id),
     getPatientControls(id),
     getPatientMedicines(id),
+    authedFetch<ScreeningRecord[]>(`/api/v1/screening/simple/${id}`),
+    authedFetch<ScreeningRecord[]>(`/api/v1/screening/angkaku/${id}`),
   ])
 
   return (
@@ -59,11 +64,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </Breadcrumb>
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-            <div className="aspect-video rounded-xl bg-muted/50" />
-            <div className="aspect-video rounded-xl bg-muted/50" />
-            <div className="aspect-video rounded-xl bg-muted/50" />
-          </div>
+          <PatientRiskOverview patient={patient} screenings={[...simpleScreenings, ...angkakuScreenings]} />
           <Tabs defaultValue="overview">
             <TabsList variant="line">
               <TabsTrigger value="screening-simple">Screening Singkat</TabsTrigger>

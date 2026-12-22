@@ -1,0 +1,17 @@
+export type ParentalHypertension = 0 | 1 | 2
+export type FraminghamHypertensionInput = { age: number | null; sex: string | null | undefined; systolic: number | null; diastolic: number | null; bmi: number | null; smoker: boolean | null; parentalHypertension: ParentalHypertension | null }
+export type FraminghamHypertensionRisk = { oneYear: number; twoYear: number; fourYear: number }
+const SCALE = 0.87692
+const INTERCEPT = 22.94954
+
+export function calculateFraminghamHypertensionRisk(input: FraminghamHypertensionInput): FraminghamHypertensionRisk | null {
+  const { age, sex, systolic, diastolic, bmi, smoker, parentalHypertension } = input
+  if (age === null || age < 20 || age > 69 || systolic === null || diastolic === null || bmi === null || smoker === null || parentalHypertension === null) return null
+  const normalized = sex?.toLowerCase()
+  const female = normalized === "perempuan" || normalized === "female" || normalized === "f"
+  const male = normalized === "laki-laki" || normalized === "laki laki" || normalized === "male" || normalized === "m"
+  if (!female && !male) return null
+  const predictor = age * -0.15641 + (female ? 1 : 0) * -0.20293 + systolic * -0.05933 + diastolic * -0.12847 + (smoker ? 1 : 0) * -0.19073 + parentalHypertension * -0.16612 + bmi * -0.03388 + age * diastolic * 0.00162
+  const risk = (years: number) => (1 - Math.exp(-Math.exp((Math.log(years) - (INTERCEPT + predictor)) / SCALE))) * 100
+  return { oneYear: risk(1), twoYear: risk(2), fourYear: risk(4) }
+}

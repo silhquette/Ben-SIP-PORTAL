@@ -13,18 +13,16 @@ import type { ScreeningRecord } from "@/lib/data/screening-types"
 import { createPatientScreening, deletePatientScreening, updatePatientScreening } from "@/app/actions/screening"
 import AngkakuFormDialog from "./angkaku-form-dialog"
 import { AngkakuDeleteDialog } from "./angkaku-delete-dialog"
-import type { ScreeningFormValues } from "./screening-tab-content"
+import type { ScreeningFormValues } from "@/lib/data/screening-form-types"
+import { PAGE_SIZES } from "@/lib/constants"
+import { buildAngkakuScreeningPayload } from "@/lib/domain/screening"
+import { formatDate } from "@/lib/utils"
 
-const pageSizes = [10, 20, 30, 50]
+const pageSizes = PAGE_SIZES
 type SortKey = "dtmDate" | "bloodPressure" | "szBg" | "szBb" | "szNote"
 
 function answer(record: ScreeningRecord, key: string) {
   return String(record.jsAnswer[key] ?? "-")
-}
-
-function formatDate(value: unknown) {
-  if (!value) return "-"
-  return new Date(String(value)).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" })
 }
 
 function bloodPressure(record: ScreeningRecord) {
@@ -60,11 +58,7 @@ export default function AngkakuTable({ profileId, initialRecords }: { profileId:
 
   async function save(values: ScreeningFormValues) {
     setLoading(true)
-    const jsAnswer = {
-      ...values,
-      decImt: values.szBb && values.szTb ? Number(values.szBb) / (Number(values.szTb) / 100) ** 2 : null,
-      dtmSavedAt: new Date().toISOString(),
-    }
+    const jsAnswer = buildAngkakuScreeningPayload(values)
     const result = selected ? await updatePatientScreening(selected, jsAnswer) : await createPatientScreening(profileId, "PANTAU ANGKAKU", jsAnswer)
     setLoading(false)
     if (!result.success) {

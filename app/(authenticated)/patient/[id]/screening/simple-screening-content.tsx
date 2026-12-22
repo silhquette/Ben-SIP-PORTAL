@@ -24,6 +24,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { ScreeningRecord } from "@/lib/data/screening-types";
+import { buildSimpleScreeningPayload, countAnsweredQuestions } from "@/lib/domain/screening";
+import { formatDate } from "@/lib/utils";
 import {
   createPatientScreening,
   deletePatientScreening,
@@ -33,16 +35,8 @@ import SimpleDeleteDialog from "./simple-delete-dialog";
 import SimpleFormDialog from "./simple-form-dialog";
 import { simpleScreeningQuestions, type SimpleScreeningValues } from "./simple-screening-questions";
 
-function formatDate(value: unknown) {
-  if (!value) return "-";
-  return new Date(String(value)).toLocaleString("id-ID", {
-    dateStyle: "long",
-    timeStyle: "short",
-  });
-}
-
 function answered(record: ScreeningRecord) {
-  return simpleScreeningQuestions.filter(([id]) => record.jsAnswer[id]).length;
+  return countAnsweredQuestions(record.jsAnswer);
 }
 
 function answerTone(value: unknown) {
@@ -71,9 +65,10 @@ export default function SimpleScreeningContent({
   const latest = useMemo(() => records[0], [records]);
 
   async function save(values: SimpleScreeningValues) {
+    const payload = buildSimpleScreeningPayload(values)
     const result = selected
-      ? await updatePatientScreening(selected, values)
-      : await createPatientScreening(profileId, "SCREENING SINGKAT", values);
+      ? await updatePatientScreening(selected, payload)
+      : await createPatientScreening(profileId, "SCREENING SINGKAT", payload);
     if (!result.success) {
       setError(result.message ?? "Screening gagal disimpan.");
       return;
