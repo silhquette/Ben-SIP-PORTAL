@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import MedicineTabContent from "./medicine/medicine-tab-content"
 import ControlTabContent from "./control/control-tab-content"
 import ScreeningTabContent from "./screening/screening-tab-content"
+import AngkakuTabContent from "./screening/angkaku-tab-content"
 import { getPatient } from "@/lib/data/patients"
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -68,7 +69,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <ScreeningTabContent profileId={id} type="SCREENING SINGKAT" />
             </TabsContent>
             <TabsContent value='screening-angkaku'>
-              <ScreeningTabContent profileId={id} type="PANTAU ANGKAKU" />
+              <AngkakuTabContent profileId={id} />
             </TabsContent>
             <TabsContent value='medicine'>
               <MedicineTabContent profileId={id} />

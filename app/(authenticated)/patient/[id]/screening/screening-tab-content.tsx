@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { ScreeningRecord, ScreeningType } from "@/lib/data/screening-types"
 import { createPatientScreening, deletePatientScreening, getPatientScreenings, updatePatientScreening } from "@/app/actions/screening"
 
@@ -26,9 +28,9 @@ type ScreeningFormProps = {
   type: ScreeningType
 }
 
-type FormValues = Record<string, string>
+export type ScreeningFormValues = Record<string, string>
 
-const emptyAngkaku: FormValues = {
+const emptyAngkaku: ScreeningFormValues = {
   dtmDate: "",
   szSys: "",
   szDia: "",
@@ -40,14 +42,37 @@ const emptyAngkaku: FormValues = {
   szNote: "",
 }
 
-function valuesFromRecord(record: ScreeningRecord | null): FormValues {
+function valuesFromRecord(record: ScreeningRecord | null): ScreeningFormValues {
   if (!record) return {}
-  return Object.fromEntries(Object.entries(record.jsAnswer).map(([key, value]) => [key, String(value ?? "")]))
+  return Object.fromEntries(Object.entries(record.jsAnswer).map(([key, value]) => [key, key === "dtmDate" ? formatDateTimeLocal(value) : String(value ?? "")]))
 }
 
 function formatDate(value: unknown) {
   if (!value) return "-"
   return new Date(String(value)).toLocaleDateString("id-ID")
+}
+
+function formatDateTimeLocal(value: unknown) {
+  if (!value) return ""
+  const text = String(value)
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(text)) return text
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return `${text}T00:00`
+
+  const date = new Date(text)
+  if (Number.isNaN(date.getTime())) return ""
+  const pad = (part: number) => String(part).padStart(2, "0")
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+function calculateImt(values: ScreeningFormValues) {
+  const weight = Number(values.szBb)
+  const height = Number(values.szTb)
+  if (!weight || !height) return null
+  return weight / (height / 100) ** 2
+}
+
+function formatImt(value: number | null) {
+  return value === null || !Number.isFinite(value) ? "" : value.toFixed(1)
 }
 
 export default function ScreeningTabContent({ profileId, type }: ScreeningFormProps) {
@@ -73,7 +98,7 @@ export default function ScreeningTabContent({ profileId, type }: ScreeningFormPr
     void load()
   }, [load])
 
-  async function save(values: FormValues) {
+  async function save(values: ScreeningFormValues) {
     const jsAnswer = type === "SCREENING SINGKAT"
       ? Object.fromEntries(simpleQuestions.map(([id]) => [id, values[id]]))
       : {
@@ -159,14 +184,14 @@ export default function ScreeningTabContent({ profileId, type }: ScreeningFormPr
   )
 }
 
-function ScreeningFormDialog({ open, type, record, onOpenChange, onSubmit }: {
+export function ScreeningFormDialog({ open, type, record, onOpenChange, onSubmit }: {
   open: boolean
   type: ScreeningType
   record: ScreeningRecord | null
   onOpenChange: (open: boolean) => void
-  onSubmit: (values: FormValues) => void
+  onSubmit: (values: ScreeningFormValues) => void
 }) {
-  const [values, setValues] = useState<FormValues>(type === "SCREENING SINGKAT" ? {} : emptyAngkaku)
+  const [values, setValues] = useState<ScreeningFormValues>(type === "SCREENING SINGKAT" ? {} : emptyAngkaku)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -188,12 +213,12 @@ function ScreeningFormDialog({ open, type, record, onOpenChange, onSubmit }: {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{record ? "Edit" : "Tambah"} {type === "SCREENING SINGKAT" ? "Screening Singkat" : "Pantau Angkaku"}</DialogTitle>
           <DialogDescription>Lengkapi data screening pasien.</DialogDescription>
         </DialogHeader>
-        <form className="grid gap-4" onSubmit={submit}>
+        <form className="grid gap-5" onSubmit={submit}>
           {type === "SCREENING SINGKAT" ? simpleQuestions.map(([id, question, options], index) => (
             <fieldset key={id} className="grid gap-2">
               <Label>{index + 1}. {question}</Label>
@@ -202,11 +227,74 @@ function ScreeningFormDialog({ open, type, record, onOpenChange, onSubmit }: {
               </div>
             </fieldset>
           )) : <>
-            <div className="grid gap-2"><Label htmlFor="screening-date">Tanggal pemeriksaan</Label><Input id="screening-date" type="date" value={values.dtmDate ?? ""} onChange={(event) => update("dtmDate", event.target.value)} required /></div>
-            <div className="grid grid-cols-2 gap-3"><div className="grid gap-2"><Label htmlFor="screening-sys">Sistolik</Label><Input id="screening-sys" type="number" value={values.szSys ?? ""} onChange={(event) => update("szSys", event.target.value)} required /></div><div className="grid gap-2"><Label htmlFor="screening-dia">Diastolik</Label><Input id="screening-dia" type="number" value={values.szDia ?? ""} onChange={(event) => update("szDia", event.target.value)} required /></div></div>
-            <div className="grid grid-cols-2 gap-3"><div className="grid gap-2"><Label htmlFor="screening-bg">Gula darah</Label><Input id="screening-bg" type="number" value={values.szBg ?? ""} onChange={(event) => update("szBg", event.target.value)} required /></div><div className="grid gap-2"><Label htmlFor="screening-bg-type">Jenis gula darah</Label><select id="screening-bg-type" className="h-9 rounded-md border bg-background px-3 text-sm" value={values.szBgType ?? "GDP"} onChange={(event) => update("szBgType", event.target.value)}><option value="GDP">GDP</option><option value="GDS">GDS</option><option value="GD2PP">GD2PP</option></select></div></div>
-            <div className="grid grid-cols-3 gap-3"><div className="grid gap-2"><Label htmlFor="screening-lp">Lingkar perut</Label><Input id="screening-lp" type="number" value={values.szLp ?? ""} onChange={(event) => update("szLp", event.target.value)} required /></div><div className="grid gap-2"><Label htmlFor="screening-bb">Berat badan</Label><Input id="screening-bb" type="number" value={values.szBb ?? ""} onChange={(event) => update("szBb", event.target.value)} required /></div><div className="grid gap-2"><Label htmlFor="screening-tb">Tinggi badan</Label><Input id="screening-tb" type="number" value={values.szTb ?? ""} onChange={(event) => update("szTb", event.target.value)} required /></div></div>
-            <div className="grid gap-2"><Label htmlFor="screening-note">Catatan <span className="text-muted-foreground">(Opsional)</span></Label><textarea id="screening-note" className="min-h-20 rounded-md border bg-background px-3 py-2 text-sm" value={values.szNote ?? ""} onChange={(event) => update("szNote", event.target.value)} /></div>
+            <div className="rounded-xl border bg-muted/20 p-4 sm:p-5">
+              <div className="mb-4">
+                <h3 className="text-sm font-semibold">Hasil pemeriksaan</h3>
+                <p className="mt-1 text-xs text-muted-foreground">Masukkan hasil pemeriksaan pasien sesuai catatan pengukuran.</p>
+              </div>
+              <FieldGroup className="gap-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Field>
+                    <FieldLabel htmlFor="angkaku-date">Tanggal &amp; Jam Cek</FieldLabel>
+                    <Input id="angkaku-date" type="datetime-local" value={values.dtmDate ?? ""} onChange={(event) => update("dtmDate", event.target.value)} required />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="angkaku-bg">Kadar Gula Darah (mg/dL)</FieldLabel>
+                    <Input id="angkaku-bg" type="number" min="0" inputMode="decimal" value={values.szBg ?? ""} onChange={(event) => update("szBg", event.target.value)} required />
+                  </Field>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Field>
+                    <FieldLabel htmlFor="angkaku-sys">Tekanan Darah Sistolik (Atas)</FieldLabel>
+                    <Input id="angkaku-sys" type="number" min="0" inputMode="numeric" value={values.szSys ?? ""} onChange={(event) => update("szSys", event.target.value)} required />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="angkaku-dia">Tekanan Darah Diastolik (Bawah)</FieldLabel>
+                    <Input id="angkaku-dia" type="number" min="0" inputMode="numeric" value={values.szDia ?? ""} onChange={(event) => update("szDia", event.target.value)} required />
+                  </Field>
+                </div>
+                <Field>
+                  <FieldLabel htmlFor="angkaku-bg-type">Jenis Pemeriksaan Gula Darah</FieldLabel>
+                  <Select value={values.szBgType ?? "GDP"} onValueChange={(value) => { if (value) update("szBgType", value) }}>
+                    <SelectTrigger id="angkaku-bg-type" className="w-full"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="GDP">Gula Darah Puasa</SelectItem>
+                      <SelectItem value="GDS">Gula Darah Sewaktu</SelectItem>
+                      <SelectItem value="GD2PP">Gula Darah 2 Jam Setelah Makan</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </Field>
+              </FieldGroup>
+            </div>
+            <div className="rounded-xl border bg-muted/20 p-4 sm:p-5">
+              <div className="mb-4">
+                <h3 className="text-sm font-semibold">Pengukuran tubuh</h3>
+                <p className="mt-1 text-xs text-muted-foreground">IMT dihitung otomatis dari berat dan tinggi badan.</p>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="angkaku-lp">Lingkar Perut (cm)</FieldLabel>
+                  <Input id="angkaku-lp" type="number" min="0" step="0.1" inputMode="decimal" value={values.szLp ?? ""} onChange={(event) => update("szLp", event.target.value)} required />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="angkaku-bb">Berat Badan (kg)</FieldLabel>
+                  <Input id="angkaku-bb" type="number" min="0" step="0.1" inputMode="decimal" value={values.szBb ?? ""} onChange={(event) => update("szBb", event.target.value)} required />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="angkaku-tb">Tinggi Badan (cm)</FieldLabel>
+                  <Input id="angkaku-tb" type="number" min="0" step="0.1" inputMode="decimal" value={values.szTb ?? ""} onChange={(event) => update("szTb", event.target.value)} required />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="angkaku-imt">Indeks Massa Tubuh / IMT (Otomatis)</FieldLabel>
+                  <Input id="angkaku-imt" value={formatImt(calculateImt(values))} readOnly className="bg-muted font-semibold" aria-describedby="angkaku-imt-description" />
+                  <FieldDescription id="angkaku-imt-description">kg/m² · dihitung dari berat dan tinggi badan</FieldDescription>
+                </Field>
+              </div>
+            </div>
+            <Field>
+              <FieldLabel htmlFor="angkaku-note">Catatan (Opsional)</FieldLabel>
+              <textarea id="angkaku-note" rows={3} className="min-h-24 w-full rounded-xl border border-input bg-input/30 px-3 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50" placeholder="Sebaiknya diisi tempat pemeriksaan (Posyandu, Prolanis, dsb.)" value={values.szNote ?? ""} onChange={(event) => update("szNote", event.target.value)} />
+            </Field>
           </>}
           <DialogFooter><DialogClose render={<Button type="button" variant="outline" />}>Batal</DialogClose><Button type="submit" disabled={saving}>{saving ? "Menyimpan..." : "Simpan"}</Button></DialogFooter>
         </form>
