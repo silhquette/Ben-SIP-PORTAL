@@ -20,10 +20,15 @@ import ScreeningTabContent from "./screening/screening-tab-content"
 import AngkakuTabContent from "./screening/angkaku-tab-content"
 import { getPatient } from "@/lib/data/patients"
 import { getPatientControls } from "@/lib/data/patient-controls"
+import { getPatientMedicines } from "@/lib/data/patient-medicines"
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [patient, controls] = await Promise.all([getPatient(id), getPatientControls(id)])
+  const [patient, controls, medicines] = await Promise.all([
+    getPatient(id),
+    getPatientControls(id),
+    getPatientMedicines(id),
+  ])
 
   return (
     <SidebarProvider
@@ -73,7 +78,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <AngkakuTabContent profileId={id} />
             </TabsContent>
             <TabsContent value='medicine'>
-              <MedicineTabContent profileId={id} />
+              <MedicineTabContent profileId={id} initialMedicines={medicines} />
             </TabsContent>
             <TabsContent value='control'>
               <ControlTabContent profileId={id} initialControls={controls} />
