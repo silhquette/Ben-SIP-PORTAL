@@ -2,12 +2,12 @@
 
 import { useState } from "react"
 import type { PatientControl } from "./control-types"
+import type { ControlValues } from "@/app/actions/control"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-type ControlValues = Omit<PatientControl, "szControlId">
 const emptyValues: ControlValues = { dtmControl: "", dtmControlTime: "08:00", szLocation: "", szDescription: "" }
 
 function getInitialValues(control: PatientControl | null): ControlValues {
