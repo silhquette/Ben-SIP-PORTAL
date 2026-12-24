@@ -1,6 +1,25 @@
 export type ParentalHypertension = 0 | 1 | 2
 export type FraminghamHypertensionInput = { age: number | null; sex: string | null | undefined; systolic: number | null; diastolic: number | null; bmi: number | null; smoker: boolean | null; parentalHypertension: ParentalHypertension | null }
 export type FraminghamHypertensionRisk = { oneYear: number; twoYear: number; fourYear: number }
+
+const isValidSex = (sex: string | null | undefined) => {
+  const normalized = sex?.toLowerCase()
+  return normalized === "perempuan" || normalized === "female" || normalized === "f" || normalized === "laki-laki" || normalized === "laki laki" || normalized === "male" || normalized === "m"
+}
+
+export function getFraminghamHypertensionMissingFields(input: FraminghamHypertensionInput): string[] {
+  const missingFields: string[] = []
+
+  if (input.age === null || !Number.isFinite(input.age) || input.age < 20 || input.age > 69) missingFields.push("Usia (20–69 tahun)")
+  if (!isValidSex(input.sex)) missingFields.push("Jenis kelamin")
+  if (input.systolic === null || !Number.isFinite(input.systolic)) missingFields.push("Tekanan darah sistolik")
+  if (input.diastolic === null || !Number.isFinite(input.diastolic)) missingFields.push("Tekanan darah diastolik")
+  if (input.bmi === null || !Number.isFinite(input.bmi)) missingFields.push("BMI")
+  if (input.smoker === null) missingFields.push("Status merokok")
+  if (input.parentalHypertension === null) missingFields.push("Riwayat hipertensi orang tua")
+
+  return missingFields
+}
 const SCALE = 0.87692
 const INTERCEPT = 22.94954
 
