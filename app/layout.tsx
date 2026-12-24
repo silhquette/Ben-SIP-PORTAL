@@ -18,6 +18,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Ben-SIP Portal - UPT Puskesmas Benjeng",
   description: "Sistem Pemantauan Mandiri Diabetes Melitus & Hipertensi",
+  icons: {
+    icon: "/Lambang_Puskesmas.ico",
+  },
 };
 
 export default function RootLayout({

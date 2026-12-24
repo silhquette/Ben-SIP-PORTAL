@@ -1,7 +1,5 @@
 import * as React from "react"
-import {
-  GalleryVerticalEnd,
-} from "lucide-react"
+import Image from "next/image"
 
 import {
   Sidebar,
@@ -67,7 +65,13 @@ export async function AppSidebar({ ...props }: React.ComponentProps<typeof Sideb
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<a href="/dashboard" />}>
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <GalleryVerticalEnd className="size-4" />
+                <Image
+                  src="/Lambang_Puskesmas.webp"
+                  alt="Lambang Puskesmas"
+                  width={32}
+                  height={32}
+                  className="size-8 object-contain"
+                />
               </div>
               <div className="flex flex-col gap-0.5 leading-none">
                 <span className="font-medium">Ben-SIP</span>
