@@ -36,12 +36,17 @@ const data = {
         {
           icon: "UserRound",
           title: "User",
-          url: "#",
+          url: "/user",
+        },
+        {
+          icon: "ShieldCheck",
+          title: "Role",
+          url: "/role",
         },
         {
           icon: "KeyRound",
-          title: "User Access",
-          url: "#",
+          title: "Permissions",
+          url: "/permissions",
         },
       ],
     },
@@ -57,6 +62,10 @@ const data = {
 
 export async function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const user = await getCurrentUser()
+  const isAdmin = user.roles.some((role) => ["admin", "super-admin"].includes(role.toLowerCase()))
+  const navMain = isAdmin
+    ? data.navMain
+    : data.navMain.filter((item) => item.title !== "Administrator")
 
   return (
     <Sidebar variant="floating" {...props}>
@@ -82,7 +91,7 @@ export async function AppSidebar({ ...props }: React.ComponentProps<typeof Sideb
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain items={navMain} />
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarRail />
