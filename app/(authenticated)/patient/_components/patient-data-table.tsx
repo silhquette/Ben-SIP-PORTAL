@@ -1,222 +1,118 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
+import { useState } from "react"
+import {
+  type PaginationState,
+  type RowSelectionState,
+  type SortingState,
+  useTable,
+} from "@tanstack/react-table"
 
 import type { PatientProfile } from "../_data/patient-types"
-import PatientPermissionSheet from "./patient-permission-sheet"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { columns } from "./patient-columns"
+import { PatientTablePagination } from "./patient-table-pagination"
+import { features } from "./patient-table-features"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import Link from "next/link"
-import { maskString } from "@/lib/utils"
-
-type SortKey =
-  | "szPatientProfileId"
-  | "name"
-  | "nik"
-  | "iAge"
-  | "szSex"
-  | "diagnose"
-
-const pageSizeOptions = [10, 20, 30, 50]
-
-function getSortValue(patient: PatientProfile, key: SortKey) {
-  switch (key) {
-    case "name":
-      return patient.user.szName
-    case "nik":
-      return patient.user.szNIK
-    case "diagnose":
-       return patient.diagnose?.szDiagnose ?? ""
-    default:
-      return patient[key]
-  }
-}
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 
 export function DataTable({ data }: { data: PatientProfile[] }) {
-  const [search, setSearch] = useState("")
-  const [sortKey, setSortKey] = useState<SortKey>("name")
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc")
-  const [pageIndex, setPageIndex] = useState(0)
-  const [pageSize, setPageSize] = useState(10)
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: "name", desc: false },
+  ])
+  const [globalFilter, setGlobalFilter] = useState("")
+  const [pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  })
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
 
-  const filteredData = useMemo(() => {
-    const query = search.trim().toLowerCase()
-    const result = data.filter((patient) => {
-      if (!query) return true
-
-      return [
-        patient.szPatientProfileId,
-        patient.user.szName,
-        patient.user.szNIK,
-        patient.user.szPhone,
-         patient.diagnose?.szDiagnose ?? "",
-      ].some((value) => String(value).toLowerCase().includes(query))
-    })
-
-    return result.sort((first, second) => {
-      const firstValue = getSortValue(first, sortKey)
-      const secondValue = getSortValue(second, sortKey)
-      const comparison = typeof firstValue === "number" && typeof secondValue === "number"
-        ? firstValue - secondValue
-        : String(firstValue).localeCompare(String(secondValue))
-
-      return sortDirection === "asc" ? comparison : -comparison
-    })
-  }, [data, search, sortDirection, sortKey])
-
-  const pageCount = Math.max(1, Math.ceil(filteredData.length / pageSize))
-  const currentPage = Math.min(pageIndex, pageCount - 1)
-  const pageData = filteredData.slice(currentPage * pageSize, (currentPage + 1) * pageSize)
-  const pageIds = pageData.map((patient) => patient.szPatientProfileId)
-  const allPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id))
-  const somePageSelected = pageIds.some((id) => selectedIds.has(id))
-
-  useEffect(() => {
-    setPageIndex(0)
-  }, [search, pageSize, sortKey, sortDirection])
-
-  function toggleSort(key: SortKey) {
-    if (sortKey === key) {
-      setSortDirection((current) => current === "asc" ? "desc" : "asc")
-    } else {
-      setSortKey(key)
-      setSortDirection("asc")
-    }
-  }
-
-  function toggleSelected(id: string, checked: boolean) {
-    setSelectedIds((current) => {
-      const next = new Set(current)
-      if (checked) next.add(id)
-      else next.delete(id)
-      return next
-    })
-  }
-
-  function togglePageSelection(checked: boolean) {
-    setSelectedIds((current) => {
-      const next = new Set(current)
-      pageIds.forEach((id) => checked ? next.add(id) : next.delete(id))
-      return next
-    })
-  }
-
-  const sortableHeader = (label: string, key: SortKey, className = "") => (
-    <button
-      type="button"
-      className={`font-medium cursor-pointer hover:underline ${className}`}
-      onClick={() => toggleSort(key)}
-    >
-      {label}{sortKey === key ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}
-    </button>
-  )
+  const table = useTable({
+    features,
+    data,
+    columns,
+    getRowId: (row) => row.szPatientProfileId,
+    enableRowSelection: true,
+    state: {
+      sorting,
+      globalFilter,
+      pagination,
+      rowSelection,
+    },
+    onSortingChange: setSorting,
+    onGlobalFilterChange: setGlobalFilter,
+    onPaginationChange: setPagination,
+    onRowSelectionChange: setRowSelection,
+  })
 
   return (
     <div className="flex w-full flex-col gap-4 px-4 lg:px-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 items-center gap-2">
-          <Label htmlFor="patient-search" className="sr-only">Search patients</Label>
+          <Label htmlFor="patient-search" className="sr-only">
+            Search patients
+          </Label>
           <Input
             id="patient-search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            value={globalFilter}
+            onChange={(event) => table.setGlobalFilter(event.target.value)}
             placeholder="Search patients..."
             className="max-w-md"
           />
-          {selectedIds.size > 0 && (
-            <span className="text-sm text-muted-foreground">{selectedIds.size} selected</span>
-          )}
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full min-w-275 caption-bottom text-sm">
-          <thead className="bg-muted">
-            <tr className="border-b">
-              <th className="w-12 px-4 py-3">
-                <Checkbox
-                  checked={allPageSelected}
-                  indeterminate={somePageSelected && !allPageSelected}
-                  onCheckedChange={(checked) => togglePageSelection(checked === true)}
-                  aria-label="Select all patients on this page"
-                />
-              </th>
-              <th className="px-4 py-3 text-left">{sortableHeader("Patient Profile ID", "szPatientProfileId")}</th>
-              <th className="px-4 py-3 text-left">{sortableHeader("Name", "name")}</th>
-              <th className="px-4 py-3 text-left">{sortableHeader("NIK", "nik")}</th>
-              <th className="px-4 py-3 text-center">{sortableHeader("Age", "iAge", "text-center")}</th>
-              <th className="px-4 py-3 text-left">{sortableHeader("Sex", "szSex")}</th>
-              <th className="px-4 py-3 text-left">{sortableHeader("Diagnosis", "diagnose")}</th>
-              <th className="px-4 py-3 text-left font-medium">Phone</th>
-              <th className="px-4 py-3 text-center">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {pageData.length === 0 ? (
-              <tr><td colSpan={11} className="h-24 text-center">No patients found.</td></tr>
-            ) : pageData.map((patient) => (
-              <tr key={patient.szPatientProfileId} className="border-b last:border-0">
-                <td className="px-4 py-3">
-                  <Checkbox
-                    checked={selectedIds.has(patient.szPatientProfileId)}
-                    onCheckedChange={(checked) => toggleSelected(patient.szPatientProfileId, checked === true)}
-                    aria-label={`Select ${patient.user.szName}`}
-                  />
-                </td>
-                <td className="px-4 py-3">{maskString(patient.szPatientProfileId, 8, 2, 2)}</td>
-                <td className="px-4 py-3">{patient.user.szName}</td>
-                <td className="px-4 py-3">{maskString(patient.user.szNIK, 10, 2, 4)}</td>
-                <td className="px-4 py-3 text-center">{patient.iAge}</td>
-                <td className="px-4 py-3">{patient.szSex}</td>
-                 <td className="px-4 py-3">{patient.diagnose?.szDiagnose ?? "-"}</td>
-                <td className="px-4 py-3">{patient.user.szPhone}</td>
-                <td className="px-4 py-3 text-center">
-                  <div className="inline-flex gap-2">
-                    <PatientPermissionSheet patient={patient} />
-                    <Link
-                      href={`/patient/${patient.szPatientProfileId}`}
-                      className={buttonVariants({ variant: "default", size: "sm" })}
-                    >
-                      Detail
-                      <ChevronRight />
-                    </Link>
-                  </div>
-                </td>
-              </tr>
+      <div className="overflow-hidden rounded-lg border">
+        <Table className="min-w-275">
+          <TableHeader className="bg-muted">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <TableHead key={header.id}>
+                    {header.isPlaceholder ? null : (
+                      <table.FlexRender header={header} />
+                    )}
+                  </TableHead>
+                ))}
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows.length ? (
+              table.getRowModel().rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      <table.FlexRender cell={cell} />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
+                  No patients found.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
       </div>
 
-      <div className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-        <span className="text-muted-foreground">
-          {filteredData.length === 0 ? 0 : currentPage * pageSize + 1}-{Math.min((currentPage + 1) * pageSize, filteredData.length)} of {filteredData.length}
-        </span>
-        <div className="flex flex-wrap items-center gap-2">
-          <Label htmlFor="patient-page-size">Rows per page</Label>
-          <Select value={`${pageSize}`} onValueChange={(value) => setPageSize(Number(value))}>
-            <SelectTrigger id="patient-page-size" className="w-20" size="sm"><SelectValue /></SelectTrigger>
-            <SelectContent>{pageSizeOptions.map((size) => <SelectItem key={size} value={`${size}`}>{size}</SelectItem>)}</SelectContent>
-          </Select>
-          <span>Page {currentPage + 1} of {pageCount}</span>
-          <Button variant="outline" size="icon-sm" onClick={() => setPageIndex(0)} disabled={currentPage === 0} aria-label="First page"><ChevronsLeft /></Button>
-          <Button variant="outline" size="icon-sm" onClick={() => setPageIndex((page) => Math.max(0, page - 1))} disabled={currentPage === 0} aria-label="Previous page"><ChevronLeft /></Button>
-          <Button variant="outline" size="icon-sm" onClick={() => setPageIndex((page) => Math.min(pageCount - 1, page + 1))} disabled={currentPage >= pageCount - 1} aria-label="Next page"><ChevronRight /></Button>
-          <Button variant="outline" size="icon-sm" onClick={() => setPageIndex(pageCount - 1)} disabled={currentPage >= pageCount - 1} aria-label="Last page"><ChevronsRight /></Button>
-        </div>
-      </div>
-
+      <PatientTablePagination table={table} />
     </div>
   )
 }
