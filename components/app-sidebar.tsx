@@ -73,12 +73,12 @@ export async function AppSidebar({ ...props }: React.ComponentProps<typeof Sideb
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<a href="/dashboard" />}>
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+              <div className="flex aspect-square size-8 items-center justify-center rounded-lg">
                 <Image
                   src="/Lambang_Puskesmas.webp"
                   alt="Lambang Puskesmas"
-                  width={32}
-                  height={32}
+                  width={64}
+                  height={64}
                   className="size-8 object-contain"
                 />
               </div>
