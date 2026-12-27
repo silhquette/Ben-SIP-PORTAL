@@ -260,7 +260,11 @@ export function UserDataTable({
         open={roleOpen}
         user={selected}
         roles={roles}
-        onOpenChange={setRoleOpen}
+        error={error}
+        onOpenChange={(open) => {
+          setRoleOpen(open)
+          if (!open) setError(null)
+        }}
         onSubmit={assignRole}
       />
       <UserPasswordDialog

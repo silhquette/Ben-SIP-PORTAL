@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react"
 import {
+  CircleAlert,
   Crown,
   HeartPulse,
   Search,
@@ -58,12 +59,14 @@ export function UserRoleDialog({
   open,
   user,
   roles,
+  error,
   onOpenChange,
   onSubmit,
 }: {
   open: boolean
   user: User | null
   roles: Role[]
+  error?: string | null
   onOpenChange: (open: boolean) => void
   onSubmit: (roles: string[]) => void
 }) {
@@ -236,6 +239,16 @@ export function UserRoleDialog({
               )}
             </div>
           </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-destructive/25 bg-destructive/5 px-3 py-2.5 text-xs text-destructive"
+            >
+              <CircleAlert className="mt-0.5 size-4 shrink-0" />
+              <p>{error}</p>
+            </div>
+          )}
         </form>
         <DialogFooter>
           <DialogClose render={<Button type="button" variant="outline" />}>
