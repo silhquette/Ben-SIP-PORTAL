@@ -1,8 +1,12 @@
 import { UserDataTable } from "./user-data-table"
+import { getRoles, type Role } from "@/lib/data/roles"
 import { getUsers, type User } from "@/lib/data/users"
 
 export default async function UserPage() {
-  const data: User[] = await getUsers()
+  const [data, roles]: [User[], Role[]] = await Promise.all([
+    getUsers(),
+    getRoles(),
+  ])
 
   return (
     <>
@@ -10,7 +14,7 @@ export default async function UserPage() {
         <h1 className="text-2xl font-semibold">Data User</h1>
         <p className="leading-6 text-gray-500">Ini adalah module untuk mengelola data user</p>
       </div>
-      <UserDataTable data={data} />
+      <UserDataTable data={data} roles={roles} />
     </>
   )
 }

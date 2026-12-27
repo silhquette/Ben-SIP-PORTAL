@@ -9,8 +9,10 @@ import {
   useTable,
 } from "@tanstack/react-table"
 
+import type { Role } from "@/lib/data/roles"
 import type { User } from "@/lib/data/users"
 import {
+  assignUserRoles,
   createUser,
   deleteUser,
   resetUserPassword,
@@ -20,6 +22,7 @@ import { columns } from "./user-columns"
 import { UserDeleteDialog } from "./user-delete-dialog"
 import { UserFormDialog } from "./user-form-dialog"
 import { UserPasswordDialog } from "./user-password-dialog"
+import { UserRoleDialog } from "./user-role-dialog"
 import { UserRowActionsProvider } from "./user-row-actions"
 import { features } from "./user-table-features"
 import { UserTablePagination } from "./user-table-pagination"
@@ -35,7 +38,13 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
-export function UserDataTable({ data: initialData }: { data: User[] }) {
+export function UserDataTable({
+  data: initialData,
+  roles,
+}: {
+  data: User[]
+  roles: Role[]
+}) {
   const [data, setData] = useState(initialData)
   const [sorting, setSorting] = useState<SortingState>([
     { id: "name", desc: false },
@@ -49,6 +58,7 @@ export function UserDataTable({ data: initialData }: { data: User[] }) {
   const [selected, setSelected] = useState<User | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [roleOpen, setRoleOpen] = useState(false)
   const [passwordOpen, setPasswordOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -94,6 +104,22 @@ export function UserDataTable({ data: initialData }: { data: User[] }) {
     setSelected(null)
   }
 
+  async function assignRole(roles: string[]) {
+    if (!selected) return
+    const result = await assignUserRoles(selected.szUserId, roles)
+    if (!result.success) {
+      setError(result.message)
+      return
+    }
+    setData((current) =>
+      current.map((item) =>
+        item.szUserId === selected.szUserId ? result.user : item,
+      ),
+    )
+    setRoleOpen(false)
+    setSelected(null)
+  }
+
   async function resetPassword(values: FormData) {
     if (!selected) return
     const result = await resetUserPassword(
@@ -130,6 +156,11 @@ export function UserDataTable({ data: initialData }: { data: User[] }) {
           setError(null)
           setSelected(user)
           setFormOpen(true)
+        },
+        onAssignRole: (user) => {
+          setError(null)
+          setSelected(user)
+          setRoleOpen(true)
         },
         onResetPassword: (user) => {
           setError(null)
@@ -223,6 +254,14 @@ export function UserDataTable({ data: initialData }: { data: User[] }) {
         user={selected}
         onOpenChange={setFormOpen}
         onSubmit={save}
+      />
+      <UserRoleDialog
+        key={`role-${roleOpen}-${selected?.szUserId ?? "new"}`}
+        open={roleOpen}
+        user={selected}
+        roles={roles}
+        onOpenChange={setRoleOpen}
+        onSubmit={assignRole}
       />
       <UserPasswordDialog
         key={`password-${passwordOpen}-${selected?.szUserId ?? "new"}`}

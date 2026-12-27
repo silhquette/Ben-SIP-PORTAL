@@ -26,6 +26,14 @@ export async function updateUser(userId: string, values: UserValues) {
   }
 }
 
+export async function assignUserRoles(userId: string, roles: string[]) {
+  try {
+    return { success: true as const, user: await authedFetch<User>(`/api/v1/users/${userId}/roles`, { method: "PUT", body: { roles } }) }
+  } catch (error) {
+    return { success: false as const, message: error instanceof ApiError ? error.message : "Role user gagal diassign." }
+  }
+}
+
 export async function resetUserPassword(userId: string, password: string, passwordConfirmation: string) {
   try {
     await authedFetch(`/api/v1/users/${userId}/password`, { method: "PUT", body: { password, password_confirmation: passwordConfirmation } })

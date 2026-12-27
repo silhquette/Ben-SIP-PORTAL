@@ -1,7 +1,7 @@
 "use client"
 
 import { createContext, useContext, type ReactNode } from "react"
-import { EllipsisVertical, KeyRound } from "lucide-react"
+import { EllipsisVertical, KeyRound, Pencil, Trash2, UserCog } from "lucide-react"
 
 import type { User } from "@/lib/data/users"
 import { Button } from "@/components/ui/button"
@@ -15,6 +15,7 @@ import {
 
 export type UserRowActions = {
   onUpdate: (user: User) => void
+  onAssignRole: (user: User) => void
   onResetPassword: (user: User) => void
   onDelete: (user: User) => void
 }
@@ -56,7 +57,12 @@ export function UserRowActionsMenu({ user }: { user: User }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => actions.onUpdate(user)}>
+            <Pencil />
             Update
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => actions.onAssignRole(user)}>
+            <UserCog />
+            Assign Role
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => actions.onResetPassword(user)}>
             <KeyRound />
@@ -67,6 +73,7 @@ export function UserRowActionsMenu({ user }: { user: User }) {
             variant="destructive"
             onClick={() => actions.onDelete(user)}
           >
+            <Trash2 />
             Delete
           </DropdownMenuItem>
         </DropdownMenuContent>
